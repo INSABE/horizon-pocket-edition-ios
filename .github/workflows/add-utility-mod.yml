@@ -1,1 +1,29 @@
-
+name: add-utility-mod
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and add the Utility GUI mod
+        run: |
+          curl -L -o /tmp/mod.zip "https://muse.ai/files/1458926303980713/2279452685951387/vjkmh1aar10zey1272b0o3d5/horizon-utility-gui-mod.zip"
+          unzip -o /tmp/mod.zip -d native-mods
+          python3 - <<'PY'
+          import json, collections
+          p = 'packaging/ios/older-mods.json'
+          d = json.load(open(p), object_pairs_hook=collections.OrderedDict)
+          d['mods']['utility_gui'] = {"route": "fast", "sha256": "native-mods", "version": "1.0.0"}
+          json.dump(d, open(p, 'w'), indent=1)
+          open(p, 'a').write('\n')
+          PY
+      - name: Commit it
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add native-mods/utility_gui packaging/ios/older-mods.json
+          git commit -m "Add Utility GUI + Highlighter native mod" || echo "nothing to commit"
+          git push
