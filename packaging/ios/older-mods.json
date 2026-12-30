@@ -176,6 +176,11 @@
    "route": "fast",
    "sha256": "native-mods",
    "version": "2.0.0"
+  },
+  "utility_gui": {
+   "route": "fast",
+   "sha256": "native-mods",
+   "version": "1.0.0"
   }
  }
 }
